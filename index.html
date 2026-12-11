@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TravelSense — Smart Travel Alert System</title>
+  <meta name="description" content="TravelSense keeps an eye on your location and lets you know when your destination is getting close.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    /* ---------- Design tokens (from the TravelSense Figma file) ---------- */
+    :root {
+      --primary-blue: #2563EB;
+      --primary-hover: #0053DB;
+      --primary-soft: #EEF0FF;
+      --primary-border: #DBE1FF;
+      --dark-navy: #0F172A;
+      --navy-card: #1E293B;
+      --navy-border: #334155;
+      --sky-blue: #38BDF8;
+      --sky-soft: #E3F3FF;
+      --light-bg: #F8FAFC;
+      --text-primary: #1E293B;
+      --text-secondary: #64748B;
+      --text-on-dark-muted: #CBD5E1;
+      --border-subtle: #DFE1F4;
+      --success-green: #16A34A;
+      --success-soft: #DCFCE7;
+      --success-text: #15803D;
+      /* Added for form validation errors (not in the original palette; needed for accessible error text) */
+      --error: #B91C1C;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 26px;
+      color: var(--text-primary);
+      background: #fff;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    h1, h2, h3 { font-family: Poppins, Inter, sans-serif; margin: 0; }
+    p { margin: 0; }
+    a { color: inherit; text-decoration: none; }
+    ul { margin: 0; padding: 0; list-style: none; }
+    img, svg { display: block; max-width: 100%; }
+
+    :focus-visible { outline: 2px solid var(--primary-blue); outline-offset: 2px; border-radius: 8px; }
+
+    .skip-link {
+      position: absolute; left: -9999px; top: 8px; z-index: 100;
+      background: var(--primary-blue); color: #fff; padding: 8px 16px; border-radius: 8px;
+    }
+    .skip-link:focus { left: 16px; }
+
+    .material-symbols-outlined {
+      font-family: 'Material Symbols Outlined';
+      font-weight: normal; font-style: normal;
+      font-size: 24px; line-height: 1; letter-spacing: normal; text-transform: none;
+      display: inline-block; white-space: nowrap; word-wrap: normal; direction: ltr;
+      -webkit-font-feature-settings: 'liga'; font-feature-settings: 'liga';
+      -webkit-font-smoothing: antialiased; vertical-align: middle;
+    }
+
+    .container { max-width: 1152px; margin: 0 auto; padding: 0 16px; }
+    @media (min-width: 768px) { .container { padding: 0 24px; } }
+    section { padding: 64px 0; }
+    @media (min-width: 768px) { section { padding: 80px 0; } }
+
+    /* ---------- Buttons ---------- */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 24px; border-radius: 12px; border: 1px solid transparent;
+      font: 600 15px/20px Inter, sans-serif; cursor: pointer;
+      transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.7; cursor: not-allowed; }
+    .btn-primary { background: var(--primary-blue); color: #fff; box-shadow: 0 1px 2px rgba(15,23,42,.08); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-secondary { background: #fff; color: var(--text-primary); border-color: var(--border-subtle); }
+    .btn-secondary:hover { background: var(--light-bg); border-color: var(--primary-blue); }
+    .btn-on-dark:hover { background: var(--primary-hover); }
+
+    /* ---------- Header & navigation ---------- */
+    .site-header { position: sticky; top: 0; z-index: 50; background: #fff; border-bottom: 1px solid var(--border-subtle); }
+    .nav-wrap { height: 80px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: inline-flex; align-items: center; gap: 8px; font: 600 20px/28px Poppins, sans-serif; letter-spacing: -0.2px; }
+    .nav-links { display: none; align-items: center; gap: 32px; }
+    @media (min-width: 768px) { .nav-links { display: flex; } }
+    .nav-links a { font: 600 13px/18px Inter, sans-serif; letter-spacing: .25px; color: var(--text-secondary); transition: color 150ms ease-out; }
+    .nav-links a:first-child { color: var(--text-primary); }
+    .nav-links a:hover { color: var(--primary-blue); }
+    .nav-actions { display: flex; align-items: center; gap: 16px; }
+    .login-link { display: none; font: 600 13px/18px Inter, sans-serif; color: var(--text-secondary); padding: 8px; }
+    .login-link:hover { color: var(--primary-blue); }
+    .nav-cta { display: none; padding: 8px 24px; }
+    @media (min-width: 640px) { .login-link, .nav-cta { display: inline-flex; } }
+    .menu-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 40px; height: 40px; border-radius: 12px; cursor: pointer;
+      background: #fff; color: var(--text-primary); border: 1px solid var(--border-subtle);
+    }
+    .menu-btn:hover { background: var(--light-bg); }
+    @media (min-width: 768px) { .menu-btn { display: none; } }
+    .mobile-nav { display: none; background: #fff; border-top: 1px solid var(--border-subtle); padding: 16px 16px 24px; }
+    .mobile-nav.open { display: block; }
+    @media (min-width: 768px) { .mobile-nav { display: none !important; } }
+    .mobile-nav a { display: block; padding: 10px 0; font: 600 15px/20px Inter, sans-serif; color: var(--text-secondary); }
+    .mobile-nav a:hover { color: var(--primary-blue); }
+    .mobile-ctas { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border-subtle); }
+    .mobile-ctas .btn { width: 100%; }
+
+    /* ---------- Hero ---------- */
+    .hero { background: var(--light-bg); border-bottom: 1px solid var(--border-subtle); padding: 48px 0; }
+    @media (min-width: 768px) { .hero { padding: 80px 0; } }
+    .hero-grid { display: grid; gap: 48px; align-items: center; }
+    @media (min-width: 1024px) { .hero-grid { grid-template-columns: 1fr 1fr; } }
+    .hero-copy { display: flex; flex-direction: column; gap: 24px; }
+    .eyebrow { font: 600 12px/16px Inter, sans-serif; letter-spacing: .5px; text-transform: uppercase; color: var(--primary-blue); }
+    h1.display { font: 700 32px/40px Poppins, sans-serif; letter-spacing: -0.5px; text-wrap: balance; }
+    @media (min-width: 768px) { h1.display { font-size: 48px; line-height: 58px; letter-spacing: -0.75px; } }
+    .highlight { color: var(--primary-blue); }
+    .lead-lg { font: 400 18px/28px Inter, sans-serif; color: var(--text-secondary); max-width: 62ch; }
+    .hero-ctas { display: flex; flex-direction: column; gap: 16px; }
+    @media (min-width: 640px) { .hero-ctas { flex-direction: row; align-items: center; } }
+    .trust { display: grid; gap: 16px; padding-top: 16px; border-top: 1px solid var(--border-subtle); }
+    @media (min-width: 640px) { .trust { grid-template-columns: repeat(3, 1fr); } }
+    .trust-item { display: flex; align-items: center; gap: 8px; font: 600 13px/18px Inter, sans-serif; }
+    .icon-circle {
+      width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+      background: var(--primary-soft); color: var(--primary-blue);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    /* Hero dashboard illustration */
+    .mock {
+      background: #fff; border: 1px solid var(--border-subtle); border-radius: 24px;
+      box-shadow: 0 20px 50px rgba(15,23,42,.08); padding: 16px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    @media (min-width: 768px) { .mock { padding: 24px; } }
+    .status-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 0 4px; }
+    .pill-success {
+      display: inline-flex; align-items: center; gap: 8px; padding: 4px 16px; border-radius: 999px;
+      background: var(--success-soft); color: var(--success-text); font: 600 12px/16px Inter, sans-serif;
+    }
+    .pill-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success-green); display: inline-block; }
+    .muted-label { display: inline-flex; align-items: center; gap: 4px; color: var(--text-secondary); font: 600 12px/16px Inter, sans-serif; }
+    .map-canvas {
+      position: relative; border-radius: 16px; border: 1px solid var(--border-subtle);
+      background: var(--light-bg); overflow: hidden; min-height: 320px;
+      display: flex; flex-direction: column; justify-content: space-between; padding: 16px;
+    }
+    @media (min-width: 768px) { .map-canvas { min-height: 384px; padding: 24px; } }
+    .map-canvas > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .float-card {
+      position: relative; z-index: 1; background: #fff; border: 1px solid var(--border-subtle);
+      border-radius: 16px; box-shadow: 0 12px 30px rgba(15,23,42,.12);
+      padding: 16px; display: flex; gap: 16px; align-items: flex-start; max-width: 300px;
+    }
+    .icon-tile {
+      width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+      background: var(--primary-soft); color: var(--primary-blue);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .mini-stack { display: flex; flex-direction: column; gap: 2px; }
+    .mini-label { font: 600 12px/16px Inter, sans-serif; color: var(--text-secondary); }
+    .mini-value { font: 600 13px/18px Inter, sans-serif; color: var(--text-primary); }
+    .bottom-row { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; padding-top: 32px; }
+    .mode-chip {
+      display: inline-flex; align-items: center; gap: 8px; background: #fff;
+      border: 1px solid var(--border-subtle); border-radius: 12px; padding: 8px 16px;
+      box-shadow: 0 1px 2px rgba(15,23,42,.06);
+    }
+    .mode-chip .circle-blue {
+      width: 32px; height: 32px; border-radius: 50%; background: var(--primary-blue); color: #fff;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .dark-chip {
+      background: var(--dark-navy); color: #fff; border-radius: 16px; padding: 16px 24px;
+      display: inline-flex; align-items: center; gap: 16px; box-shadow: 0 12px 30px rgba(15,23,42,.2);
+    }
+    .dark-chip .label { font: 600 12px/16px Inter, sans-serif; color: var(--text-on-dark-muted); }
+    .dark-chip .value { font: 600 20px/28px Poppins, sans-serif; font-variant-numeric: tabular-nums; }
+
+    /* ---------- Features ---------- */
+    .section-head { max-width: 672px; margin: 0 auto 48px; text-align: center; display: flex; flex-direction: column; gap: 16px; }
+    h2.section-title { font: 700 28px/36px Poppins, sans-serif; letter-spacing: -0.25px; text-wrap: balance; }
+    @media (min-width: 768px) { h2.section-title { font-size: 36px; line-height: 44px; letter-spacing: -0.5px; } }
+    .lead { font: 400 16px/26px Inter, sans-serif; color: var(--text-secondary); }
+    .feature-grid { display: grid; gap: 24px; grid-template-columns: 1fr; }
+    @media (min-width: 640px) { .feature-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .feature-grid { grid-template-columns: repeat(4, 1fr); } }
+    .feature-card {
+      background: #fff; border: 1px solid var(--border-subtle); border-radius: 16px; padding: 32px;
+      box-shadow: 0 8px 30px rgba(15,23,42,.05); display: flex; flex-direction: column; gap: 16px; height: 100%;
+      transition: transform 250ms cubic-bezier(0.2,0,0,1), box-shadow 250ms cubic-bezier(0.2,0,0,1);
+    }
+    .feature-card:hover { transform: translateY(-4px); box-shadow: 0 14px 36px rgba(15,23,42,.08); }
+    .feature-icon {
+      width: 48px; height: 48px; border-radius: 12px; background: var(--primary-soft); color: var(--primary-blue);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .card-title { font: 600 20px/28px Poppins, sans-serif; }
+    .card-body { font: 400 16px/26px Inter, sans-serif; color: var(--text-secondary); }
+
+    /* ---------- Journey form ---------- */
+    .section-light { background: var(--light-bg); border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); }
+    .form-card {
+      background: #fff; border: 1px solid var(--border-subtle); border-radius: 24px;
+      box-shadow: 0 16px 44px rgba(15,23,42,.06); padding: 24px; display: grid; gap: 40px;
+    }
+    @media (min-width: 768px) { .form-card { padding: 48px; } }
+    @media (min-width: 1024px) { .form-card { grid-template-columns: 7fr 5fr; align-items: center; } }
+    .journey-form { display: flex; flex-direction: column; gap: 24px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field-label { font: 600 14px/20px Inter, sans-serif; color: var(--text-primary); }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .input-wrap .material-symbols-outlined { position: absolute; left: 16px; color: var(--primary-blue); pointer-events: none; }
+    .input {
+      width: 100%; border: 1px solid var(--border-subtle); border-radius: 12px; background: #fff;
+      padding: 12px 16px 12px 48px; font: 400 16px/24px Inter, sans-serif; color: var(--text-primary);
+      transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
+    }
+    .input::placeholder { color: var(--text-secondary); }
+    .input:focus { outline: none; border-color: var(--primary-blue); box-shadow: 0 0 0 3px var(--primary-soft); }
+    .input[aria-invalid="true"] { border-color: var(--error); box-shadow: 0 0 0 3px #FEE2E2; }
+    .field-error { font: 400 13px/18px Inter, sans-serif; color: var(--error); min-height: 0; }
+    .field-error:empty { display: none; }
+    .form-note { font: 400 14px/22px Inter, sans-serif; color: var(--text-secondary); }
+    .submit-btn { width: 100%; padding: 16px 32px; }
+    @media (min-width: 640px) { .submit-btn { width: auto; } }
+    .form-status {
+      display: none; align-items: flex-start; gap: 8px; padding: 16px; border-radius: 12px;
+      background: var(--primary-soft); border: 1px solid var(--primary-border);
+      font: 400 14px/22px Inter, sans-serif; color: var(--text-primary);
+    }
+    .form-status.show { display: flex; }
+    .form-status.error { background: #FEF2F2; border-color: #FECACA; color: var(--error); }
+    .spinner {
+      width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff;
+      border-radius: 50%; animation: spin 0.8s linear infinite; display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .preview { background: var(--light-bg); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+    @media (min-width: 768px) { .preview { padding: 32px; } }
+    .preview-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .route-node { display: flex; align-items: center; gap: 16px; background: #fff; border: 1px solid var(--border-subtle); border-radius: 12px; padding: 16px; box-shadow: 0 1px 2px rgba(15,23,42,.06); }
+    .route-dot { width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .route-dot.soft { background: var(--primary-soft); color: var(--primary-blue); }
+    .route-dot.dark { background: var(--dark-navy); color: #fff; }
+    .route-link { display: flex; align-items: center; gap: 16px; padding-left: 24px; }
+    .route-link .line-col { display: flex; flex-direction: column; align-items: center; }
+    .route-link .line { width: 2px; height: 24px; background: var(--primary-border); }
+    .route-link .vehicle { width: 36px; height: 36px; border-radius: 50%; background: var(--primary-blue); color: #fff; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(15,23,42,.1); }
+    .small-label { font: 600 12px/16px Inter, sans-serif; color: var(--text-secondary); }
+    .node-title { font: 600 16px/24px Inter, sans-serif; color: var(--text-primary); }
+
+    /* ---------- Smart alert (dark) ---------- */
+    .section-dark { background: var(--dark-navy); color: #fff; }
+    .split { display: grid; gap: 48px; align-items: center; }
+    @media (min-width: 1024px) { .split { grid-template-columns: 5fr 7fr; } }
+    .copy-stack { display: flex; flex-direction: column; gap: 24px; }
+    .eyebrow-sky { font: 600 12px/16px Inter, sans-serif; letter-spacing: .5px; text-transform: uppercase; color: var(--sky-blue); }
+    .h2-dark { font: 700 28px/36px Poppins, sans-serif; color: #fff; letter-spacing: -0.25px; text-wrap: balance; }
+    @media (min-width: 768px) { .h2-dark { font-size: 36px; line-height: 44px; letter-spacing: -0.5px; } }
+    .text-muted-dark { font: 400 16px/26px Inter, sans-serif; color: var(--text-on-dark-muted); }
+    .dark-card { background: var(--navy-card); border: 1px solid var(--navy-border); border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 24px; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+    @media (min-width: 768px) { .dark-card { padding: 32px; } }
+    .dark-pill { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 999px; font: 600 12px/16px Inter, sans-serif; }
+    .dark-pill.ok { background: var(--success-soft); color: var(--success-text); }
+    .dark-pill.neutral { background: var(--dark-navy); border: 1px solid var(--navy-border); color: var(--sky-blue); }
+    .metric-grid { display: grid; gap: 12px; grid-template-columns: 1fr; }
+    @media (min-width: 640px) { .metric-grid { grid-template-columns: repeat(3, 1fr); } }
+    .metric { background: var(--dark-navy); border: 1px solid var(--navy-border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 4px; }
+    .metric-label { font: 600 12px/16px Inter, sans-serif; color: var(--text-on-dark-muted); }
+    .metric-value { font: 600 20px/28px Poppins, sans-serif; color: #fff; }
+    .map-dark { position: relative; border-radius: 16px; border: 1px solid var(--navy-border); background: var(--dark-navy); overflow: hidden; min-height: 240px; padding: 16px; display: flex; align-items: flex-end; }
+    .map-dark > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .sample-note { font: 400 12px/16px Inter, sans-serif; color: var(--text-on-dark-muted); }
+
+    /* ---------- How it works ---------- */
+    .steps { position: relative; display: grid; gap: 32px; grid-template-columns: 1fr; }
+    @media (min-width: 1024px) { .steps { grid-template-columns: repeat(4, 1fr); gap: 24px; } }
+    .steps-line { display: none; }
+    @media (min-width: 1024px) {
+      .steps-line { display: block; position: absolute; top: 32px; left: 48px; right: 48px; height: 2px; background: var(--primary-border); }
+    }
+    .step { position: relative; display: flex; gap: 24px; align-items: flex-start; }
+    @media (min-width: 1024px) { .step { flex-direction: column; align-items: center; text-align: center; } }
+    .step-num {
+      position: relative; z-index: 1; width: 64px; height: 64px; border-radius: 50%; flex-shrink: 0;
+      background: var(--primary-blue); color: #fff; border: 4px solid #fff;
+      box-shadow: 0 1px 2px rgba(15,23,42,.1);
+      display: inline-flex; align-items: center; justify-content: center;
+      font: 600 13px/18px Inter, sans-serif; font-variant-numeric: tabular-nums;
+    }
+    .step-card { background: var(--light-bg); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    @media (min-width: 1024px) { .step-card { align-items: center; } }
+    .step-card .material-symbols-outlined { color: var(--primary-blue); font-size: 32px; }
+    .step-title { font: 600 20px/28px Poppins, sans-serif; }
+    .step-body { font: 400 14px/22px Inter, sans-serif; color: var(--text-secondary); }
+
+    /* ---------- Feedback ---------- */
+    .review-grid { display: grid; gap: 24px; grid-template-columns: 1fr; }
+    @media (min-width: 768px) { .review-grid { grid-template-columns: repeat(3, 1fr); } }
+    .review-card { background: #fff; border: 1px solid var(--border-subtle); border-radius: 16px; padding: 32px; box-shadow: 0 8px 30px rgba(15,23,42,.05); display: flex; flex-direction: column; justify-content: space-between; gap: 24px; }
+    .review-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .review-quote { font: 400 16px/26px Inter, sans-serif; color: var(--text-primary); }
+    .review-foot { display: flex; align-items: center; gap: 16px; padding-top: 16px; border-top: 1px solid var(--border-subtle); }
+    .review-foot .icon-circle { width: 40px; height: 40px; }
+    .tag { font: 600 12px/16px Inter, sans-serif; color: var(--text-secondary); background: var(--light-bg); border: 1px solid var(--border-subtle); padding: 4px 12px; border-radius: 999px; }
+
+    /* ---------- FAQ ---------- */
+    .faq-wrap { max-width: 768px; margin: 0 auto; }
+    .faq-list { display: flex; flex-direction: column; gap: 12px; }
+    .faq-item { background: #fff; border: 1px solid var(--border-subtle); border-radius: 16px; padding: 16px 24px; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
+    .faq-item[open] { box-shadow: 0 4px 14px rgba(15,23,42,.06); }
+    .faq-item summary {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer; list-style: none;
+      font: 600 16px/24px Poppins, sans-serif; color: var(--text-primary);
+    }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary:focus-visible { outline: 2px solid var(--primary-blue); outline-offset: 4px; border-radius: 8px; }
+    .faq-item .chev { color: var(--text-secondary); transition: transform 250ms cubic-bezier(0.2,0,0,1); flex-shrink: 0; }
+    .faq-item[open] .chev { transform: rotate(180deg); color: var(--primary-blue); }
+    .faq-answer { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border-subtle); font: 400 16px/26px Inter, sans-serif; color: var(--text-secondary); }
+
+    /* ---------- Final CTA ---------- */
+    .final-cta { position: relative; background: var(--dark-navy); color: #fff; overflow: hidden; text-align: center; }
+    .final-cta > svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .2; pointer-events: none; }
+    .final-inner { position: relative; z-index: 1; max-width: 768px; margin: 0 auto; padding: 0 16px; display: flex; flex-direction: column; align-items: center; gap: 24px; }
+    .final-inner p { font: 400 18px/28px Inter, sans-serif; color: var(--text-on-dark-muted); max-width: 62ch; }
+
+    /* ---------- Footer ---------- */
+    .site-footer { background: var(--dark-navy); border-top: 1px solid var(--navy-border); color: #fff; padding: 64px 0 32px; }
+    .footer-grid { display: grid; gap: 32px; grid-template-columns: 1fr; }
+    @media (min-width: 640px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
+    @media (min-width: 1024px) { .footer-grid { grid-template-columns: 4fr 2fr 3fr 3fr; } }
+    .footer-col { display: flex; flex-direction: column; gap: 16px; }
+    .footer-col h3 { font: 600 16px/24px Poppins, sans-serif; color: #fff; }
+    .footer-col p, .footer-col li, .footer-col a { font: 400 14px/22px Inter, sans-serif; color: var(--text-on-dark-muted); }
+    .footer-col ul { display: flex; flex-direction: column; gap: 8px; }
+    .footer-col a:hover { color: var(--sky-blue); }
+    .footer-bottom { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--navy-border); display: flex; flex-direction: column; gap: 16px; align-items: center; text-align: center; }
+    @media (min-width: 768px) { .footer-bottom { flex-direction: row; justify-content: space-between; text-align: left; } }
+    .footer-bottom .tagline { font: 600 13px/18px Inter, sans-serif; color: var(--sky-blue); }
+    .footer-bottom .legal { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; font: 400 14px/22px Inter, sans-serif; color: var(--text-on-dark-muted); }
+    .footer-bottom .legal a:hover { color: var(--sky-blue); }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- SECTION 1: NAVIGATION BAR -->
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a href="#home" class="brand" aria-label="TravelSense home">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="#2563EB"></rect>
+          <path d="M18 7C13.858 7 10.5 10.358 10.5 14.5C10.5 20.125 18 28.5 18 28.5C18 28.5 25.5 20.125 25.5 14.5C25.5 10.358 22.142 7 18 7Z" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"></path>
+          <path d="M14.5 16.5C15.5 14.5 17 13.5 19.5 13.5" stroke="#38BDF8" stroke-width="2" stroke-linecap="round"></path>
+          <circle cx="19.5" cy="13.5" r="2" fill="#FFFFFF"></circle>
+        </svg>
+        <span>TravelSense</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#home">Home</a>
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#about">About</a>
+        <a href="#faqs">FAQs</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="#start-journey" class="login-link">Login</a>
+        <a href="#start-journey" class="btn btn-primary nav-cta">Start Your Journey</a>
+        <button id="menuToggle" class="menu-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobileNav">
+          <span id="menuIcon" class="material-symbols-outlined" aria-hidden="true">menu</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobileNav" class="mobile-nav">
+      <nav aria-label="Mobile navigation">
+        <a href="#home">Home</a>
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#about">About</a>
+        <a href="#faqs">FAQs</a>
+        <div class="mobile-ctas">
+          <a href="#start-journey" class="btn btn-secondary">Login</a>
+          <a href="#start-journey" class="btn btn-primary">Start Your Journey</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- SECTION 2: HERO -->
+    <section id="home" class="hero" style="padding-top:0;padding-bottom:0;">
+      <div class="container hero-grid" style="padding-top:48px;padding-bottom:48px;">
+        <div class="hero-copy">
+          <p class="eyebrow">A little more peace of mind on every journey.</p>
+          <h1 class="display">Enjoy the Journey. We'll Help You <span class="highlight">Catch Your Stop</span>.</h1>
+          <p class="lead-lg">Ever been so caught up in a journey that you almost missed your stop? We've got you covered. TravelSense keeps an eye on your location and lets you know when your destination is getting close, so you can sit back and enjoy the ride.</p>
+
+          <div class="hero-ctas">
+            <a href="#start-journey" class="btn btn-primary" style="padding:16px 32px;">
+              <span>Start Your Journey</span>
+              <span class="material-symbols-outlined" aria-hidden="true" style="font-size:20px;">arrow_forward</span>
+            </a>
+            <a href="#how-it-works" class="btn btn-secondary" style="padding:16px 32px;">See How It Works</a>
+          </div>
+
+          <div class="trust">
+            <div class="trust-item"><span class="icon-circle"><span class="material-symbols-outlined" style="font-size:20px" aria-hidden="true">my_location</span></span>Know Where You Are.</div>
+            <div class="trust-item"><span class="icon-circle"><span class="material-symbols-outlined" style="font-size:20px" aria-hidden="true">notifications_active</span></span>Stay Ahead of Your Stop.</div>
+            <div class="trust-item"><span class="icon-circle"><span class="material-symbols-outlined" style="font-size:20px" aria-hidden="true">verified_user</span></span>Travel With Confidence.</div>
+          </div>
+        </div>
+
+        <!-- Hero illustration (decorative) -->
+        <div>
+          <div class="mock">
+            <div class="status-row">
+              <span class="pill-success"><span class="pill-dot" aria-hidden="true"></span>GPS Connected</span>
+              <span class="muted-label"><span class="material-symbols-outlined" style="color:var(--primary-blue);font-size:20px" aria-hidden="true">directions_bus</span>Transit Route Preview</span>
+            </div>
+
+            <div class="map-canvas" role="img" aria-label="Illustration of a bus route with a current location marker and a destination marker">
+              <svg viewBox="0 0 560 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <rect width="560" height="360" fill="#F8FAFC"></rect>
+                <rect x="28" y="24" width="110" height="72" rx="8" fill="#EEF0FF" opacity="0.6"></rect>
+                <rect x="164" y="24" width="140" height="72" rx="8" fill="#FFFFFF"></rect>
+                <rect x="330" y="24" width="198" height="84" rx="8" fill="#E3F3FF" opacity="0.55"></rect>
+                <rect x="28" y="122" width="120" height="96" rx="8" fill="#FFFFFF"></rect>
+                <rect x="174" y="122" width="130" height="96" rx="8" fill="#EEF0FF" opacity="0.45"></rect>
+                <rect x="330" y="132" width="198" height="86" rx="8" fill="#FFFFFF"></rect>
+                <rect x="28" y="242" width="160" height="92" rx="8" fill="#E3F3FF" opacity="0.5"></rect>
+                <rect x="212" y="242" width="140" height="92" rx="8" fill="#FFFFFF"></rect>
+                <rect x="376" y="242" width="152" height="92" rx="8" fill="#EEF0FF" opacity="0.5"></rect>
+                <path d="M0 110H560M0 230H560M152 0V360M318 0V360" stroke="#DFE1F4" stroke-width="2"></path>
+                <path d="M72 0V360M448 0V360" stroke="#DFE1F4" stroke-width="1" stroke-dasharray="4 4"></path>
+                <path d="M96 276 C 148 258, 178 192, 248 182 C 318 172, 344 118, 434 94" stroke="#DBE1FF" stroke-width="12" fill="none" stroke-linecap="round"></path>
+                <path d="M96 276 C 148 258, 178 192, 248 182 C 318 172, 344 118, 434 94" stroke="#2563EB" stroke-width="5" fill="none" stroke-linecap="round"></path>
+                <circle cx="248" cy="182" r="22" fill="#2563EB" fill-opacity="0.14"></circle>
+                <circle cx="248" cy="182" r="10" fill="#2563EB" stroke="#FFFFFF" stroke-width="3"></circle>
+                <circle cx="434" cy="94" r="16" fill="#38BDF8" fill-opacity="0.25"></circle>
+                <path d="M434 64C425.716 64 419 70.716 419 79C419 89.25 434 104 434 104C434 104 449 89.25 449 79C449 70.716 442.284 64 434 64Z" fill="#0F172A"></path>
+                <circle cx="434" cy="79" r="5" fill="#FFFFFF"></circle>
+              </svg>
+
+              <div class="float-card">
+                <div class="icon-tile"><span class="material-symbols-outlined" aria-hidden="true">notifications_active</span></div>
+                <div class="mini-stack">
+                  <p class="node-title">You're Almost There!</p>
+                  <p class="card-body" style="font-size:14px;line-height:22px;">Your destination is just around the corner. Get ready!</p>
+                </div>
+              </div>
+
+              <div class="bottom-row">
+                <div class="mode-chip">
+                  <span class="circle-blue"><span class="material-symbols-outlined" style="font-size:20px" aria-hidden="true">directions_bus</span></span>
+                  <div class="mini-stack">
+                    <span class="mini-label">Current Mode</span>
+                    <span class="mini-value">Express Bus</span>
+                  </div>
+                </div>
+                <div class="dark-chip">
+                  <span class="material-symbols-outlined" style="color:var(--sky-blue);font-size:28px" aria-hidden="true">route</span>
+                  <div class="mini-stack">
+                    <span class="label">Distance</span>
+                    <span class="value">2.5 km remaining</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="sample-note" style="margin-top:12px;color:var(--text-secondary);">Illustration only. Not a live reading.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: FEATURES -->
+    <section id="features" style="background:#fff;">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title">Less Worry. More Enjoyment.</h2>
+          <p class="lead">Whether it's your daily bus ride or a long-distance train journey, it's easy to lose track of where you are. TravelSense makes things simpler by keeping you updated and giving you a timely reminder when your stop is nearby.</p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card">
+            <div class="feature-icon"><span class="material-symbols-outlined" style="font-size:28px" aria-hidden="true">location_on</span></div>
+            <h3 class="card-title">Always Know Where You Are</h3>
+            <p class="card-body">Keep track of your current location while you're on the move.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon"><span class="material-symbols-outlined" style="font-size:28px" aria-hidden="true">notifications</span></div>
+            <h3 class="card-title">A Friendly Heads-Up</h3>
+            <p class="card-body">Get a notification when you're getting close to the place you want to reach.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon"><span class="material-symbols-outlined" style="font-size:28px" aria-hidden="true">route</span></div>
+            <h3 class="card-title">Know What's Ahead</h3>
+            <p class="card-body">See how much distance is left before you arrive at your destination.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon"><span class="material-symbols-outlined" style="font-size:28px" aria-hidden="true">directions_bus</span></div>
+            <h3 class="card-title">For Every Kind of Journey</h3>
+            <p class="card-body">Whether you're travelling by bus, train or car, TravelSense is here to help.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: START YOUR JOURNEY FORM -->
+    <section id="start-journey" class="section-light">
+      <div class="container">
+        <div class="section-head" style="margin-bottom:48px;">
+          <h2 class="section-title">So, Where Are We Going?</h2>
+          <p class="lead">Tell us where you're headed. We'll help you keep track of the journey and let you know when it's almost time to get off.</p>
+        </div>
+
+        <div class="form-card">
+          <form id="contactForm" class="journey-form" novalidate>
+            <div class="field">
+              <label class="field-label" for="name">Name</label>
+              <div class="input-wrap">
+                <span class="material-symbols-outlined" aria-hidden="true">person</span>
+                <input class="input" id="name" name="name" type="text" autocomplete="name" placeholder="Enter your name" required aria-describedby="nameError" maxlength="100">
+              </div>
+              <p id="nameError" class="field-error" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="email">Email</label>
+              <div class="input-wrap">
+                <span class="material-symbols-outlined" aria-hidden="true">mail</span>
+                <input class="input" id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required aria-describedby="emailError" maxlength="254">
+              </div>
+              <p id="emailError" class="field-error" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="phone">Phone Number</label>
+              <div class="input-wrap">
+                <span class="material-symbols-outlined" aria-hidden="true">call</span>
+                <input class="input" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210" required aria-describedby="phoneError" maxlength="25">
+              </div>
+              <p id="phoneError" class="field-error" role="alert"></p>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <button id="submitBtn" class="btn btn-primary submit-btn" type="submit">
+                <span class="material-symbols-outlined" aria-hidden="true">navigation</span>
+                <span id="submitLabel">Let's Start My Journey</span>
+              </button>
+              <p class="form-note">Just a few details to get started. Your details are sent only to save this request. Allow location access when prompted on the journey page, and you're ready to go.</p>
+            </div>
+
+            <div id="formStatus" class="form-status" role="status" aria-live="polite"></div>
+          </form>
+
+          <!-- Journey Route Preview (illustrative) -->
+          <aside class="preview" aria-label="Journey route preview">
+            <div class="preview-head">
+              <span class="eyebrow">Journey Route Preview</span>
+              <span class="mode-chip" style="padding:4px 12px;border-radius:999px;">
+                <span class="material-symbols-outlined" style="color:var(--primary-blue);font-size:18px" aria-hidden="true">directions_bus</span>
+                <span class="small-label" style="color:var(--text-primary);">Route</span>
+              </span>
+            </div>
+
+            <div class="route-node">
+              <div class="route-dot soft"><span class="material-symbols-outlined" aria-hidden="true">trip_origin</span></div>
+              <div class="mini-stack">
+                <span class="small-label">Starting Location</span>
+                <span class="node-title">Your current location</span>
+              </div>
+            </div>
+
+            <div class="route-link">
+              <div class="line-col">
+                <div class="line"></div>
+                <div class="vehicle"><span class="material-symbols-outlined" style="font-size:20px" aria-hidden="true">directions_bus</span></div>
+                <div class="line"></div>
+              </div>
+              <span class="card-body" style="font-size:14px;line-height:22px;">Location monitored along the route</span>
+            </div>
+
+            <div class="route-node">
+              <div class="route-dot dark"><span class="material-symbols-outlined" aria-hidden="true">location_on</span></div>
+              <div class="mini-stack">
+                <span class="small-label">Destination</span>
+                <span class="node-title">Your destination</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: SMART TRAVEL ALERT -->
+    <section class="section-dark">
+      <div class="container split">
+        <div class="copy-stack">
+          <p class="eyebrow-sky">A heads-up at just the right time</p>
+          <h2 class="h2-dark">We'll Let You Know When Your Stop Is Near.</h2>
+          <p class="text-muted-dark">You don't have to keep looking out of the window or checking your map every few minutes. TravelSense follows your location during the journey and gives you a friendly reminder when you're approaching your destination.</p>
+          <div>
+            <a href="#start-journey" class="btn btn-primary" style="padding:16px 32px;">
+              <span>See It in Action</span>
+              <span class="material-symbols-outlined" aria-hidden="true" style="font-size:20px;">arrow_forward</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="dark-card">
+          <div class="status-row">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <span class="dark-pill ok"><span class="pill-dot" aria-hidden="true"></span>GPS Status: Connected</span>
+              <span class="dark-pill neutral"><span class="material-symbols-outlined" style="font-size:16px" aria-hidden="true">directions_transit</span>Journey Status: On the Way</span>
+            </div>
+            <span class="sample-note">Sample route preview</span>
+          </div>
+
+          <div class="metric-grid">
+            <div class="metric"><span class="metric-label">Starting Point</span><span class="metric-value">Salem</span></div>
+            <div class="metric"><span class="metric-label">Destination</span><span class="metric-value">Chennai</span></div>
+            <div class="metric"><span class="metric-label">Distance Remaining</span><span class="metric-value" style="color:var(--sky-blue);">2.5 km</span></div>
+          </div>
+
+          <div class="map-dark">
+            <svg viewBox="0 0 600 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <rect width="600" height="240" fill="#0F172A"></rect>
+              <path d="M0 60H600M0 120H600M0 180H600M150 0V240M300 0V240M450 0V240" stroke="#1E293B" stroke-width="1.5"></path>
+              <path d="M70 170 C 170 164, 240 112, 340 104 C 420 98, 470 72, 520 62" stroke="#38BDF8" stroke-opacity="0.22" stroke-width="12" fill="none" stroke-linecap="round"></path>
+              <path d="M70 170 C 170 164, 240 112, 340 104 C 420 98, 470 72, 520 62" stroke="#2563EB" stroke-width="4" fill="none" stroke-linecap="round"></path>
+              <circle cx="70" cy="170" r="6" fill="#64748B" stroke="#FFFFFF" stroke-width="2"></circle>
+              <circle cx="385" cy="96" r="18" fill="#38BDF8" fill-opacity="0.22"></circle>
+              <circle cx="385" cy="96" r="8" fill="#38BDF8" stroke="#FFFFFF" stroke-width="2.5"></circle>
+              <path d="M520 34C512.268 34 506 40.268 506 48C506 57.75 520 72 520 72C520 72 534 57.75 534 48C534 40.268 527.732 34 520 34Z" fill="#2563EB" stroke="#FFFFFF" stroke-width="2"></path>
+              <circle cx="520" cy="48" r="4.5" fill="#FFFFFF"></circle>
+            </svg>
+            <div class="float-card" style="max-width:420px;position:relative;z-index:1;">
+              <div class="icon-tile"><span class="material-symbols-outlined" aria-hidden="true">notifications_active</span></div>
+              <p class="card-body" style="font-size:14px;line-height:22px;color:var(--text-primary);">Hey, you're almost there! Your destination is just around the corner. Get ready!</p>
+            </div>
+          </div>
+          <p class="sample-note">Illustrative sample data, not a live GPS reading.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: HOW IT WORKS -->
+    <section id="how-it-works" style="background:#fff;">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title">Four Simple Steps. A More Relaxed Journey.</h2>
+          <p class="lead">Getting started is easy. Just tell us where you're going, and TravelSense will help you stay aware along the way.</p>
+        </div>
+
+        <div class="steps">
+          <div class="steps-line" aria-hidden="true"></div>
+
+          <div class="step">
+            <div class="step-num">01</div>
+            <div class="step-card">
+              <span class="material-symbols-outlined" aria-hidden="true">edit_location_alt</span>
+              <h3 class="step-title">Choose Your Destination</h3>
+              <p class="step-body">Enter where you're starting and where you want to go.</p>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-num">02</div>
+            <div class="step-card">
+              <span class="material-symbols-outlined" aria-hidden="true">my_location</span>
+              <h3 class="step-title">Allow Location Access</h3>
+              <p class="step-body">Give your browser permission to access your location.</p>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-num">03</div>
+            <div class="step-card">
+              <span class="material-symbols-outlined" aria-hidden="true">headphones</span>
+              <h3 class="step-title">Enjoy Your Journey</h3>
+              <p class="step-body">Travel while TravelSense keeps track of your location.</p>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-num">04</div>
+            <div class="step-card">
+              <span class="material-symbols-outlined" aria-hidden="true">notifications_active</span>
+              <h3 class="step-title">Get Your Reminder</h3>
+              <p class="step-body">Receive an alert when you're getting close to your destination.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7: REVIEWS / FEEDBACK (sample content) -->
+    <section id="about" class="section-light">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title">Made for the Way We Travel.</h2>
+          <p class="lead">Because even a small reminder can make a big difference during a long journey. Here's what travellers might appreciate about having a little extra help along the way.</p>
+        </div>
+
+        <div class="review-grid">
+          <article class="review-card">
+            <div class="review-top">
+              <span class="material-symbols-outlined" style="color:var(--primary-blue);font-size:32px" aria-hidden="true">format_quote</span>
+              <span class="tag">Sample Feedback</span>
+            </div>
+            <p class="review-quote">"I usually spend my bus journeys listening to music or looking at my phone. A reminder before my stop would make travelling so much easier."</p>
+            <div class="review-foot">
+              <span class="icon-circle"><span class="material-symbols-outlined" aria-hidden="true">person</span></span>
+              <span class="small-label" style="font-size:13px;">Daily Bus Commuter</span>
+            </div>
+          </article>
+
+          <article class="review-card">
+            <div class="review-top">
+              <span class="material-symbols-outlined" style="color:var(--primary-blue);font-size:32px" aria-hidden="true">format_quote</span>
+              <span class="tag">Sample Feedback</span>
+            </div>
+            <p class="review-quote">"On long train journeys, it's easy to lose track of time and distance. I really like the idea of getting an alert before reaching my station."</p>
+            <div class="review-foot">
+              <span class="icon-circle"><span class="material-symbols-outlined" aria-hidden="true">person</span></span>
+              <span class="small-label" style="font-size:13px;">Train Traveller</span>
+            </div>
+          </article>
+
+          <article class="review-card">
+            <div class="review-top">
+              <span class="material-symbols-outlined" style="color:var(--primary-blue);font-size:32px" aria-hidden="true">format_quote</span>
+              <span class="tag">Sample Feedback</span>
+            </div>
+            <p class="review-quote">"Simple, useful and something I can see myself using regularly. It's a thoughtful idea for everyday travellers."</p>
+            <div class="review-foot">
+              <span class="icon-circle"><span class="material-symbols-outlined" aria-hidden="true">person</span></span>
+              <span class="small-label" style="font-size:13px;">Everyday Traveller</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 8: FAQ -->
+    <section id="faqs" style="background:#fff;">
+      <div class="container faq-wrap">
+        <div class="section-head" style="margin-bottom:48px;">
+          <h2 class="section-title">A Few Things You Might Be Wondering.</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>What exactly is TravelSense?<span class="material-symbols-outlined chev" aria-hidden="true">expand_more</span></summary>
+            <div class="faq-answer">TravelSense is a simple travel assistance website that keeps track of your location and reminds you when you're getting close to your destination. Think of it as a little travel companion that helps you avoid missing your stop.</div>
+          </details>
+          <details class="faq-item">
+            <summary>How does it know where I am?<span class="material-symbols-outlined chev" aria-hidden="true">expand_more</span></summary>
+            <div class="faq-answer">TravelSense uses your device's GPS-based location services through your web browser. Once you allow location access, it can monitor your position as you travel.</div>
+          </details>
+          <details class="faq-item">
+            <summary>Do I need to download an app?<span class="material-symbols-outlined chev" aria-hidden="true">expand_more</span></summary>
+            <div class="faq-answer">No additional app is needed. You can access TravelSense directly through a supported web browser.</div>
+          </details>
+          <details class="faq-item">
+            <summary>Can I use it while travelling by bus or train?<span class="material-symbols-outlined chev" aria-hidden="true">expand_more</span></summary>
+            <div class="faq-answer">Absolutely! TravelSense is designed with everyday travel in mind, whether you're taking a local bus, a long-distance train or travelling by car.</div>
+          </details>
+          <details class="faq-item">
+            <summary>How will I know when my destination is near?<span class="material-symbols-outlined chev" aria-hidden="true">expand_more</span></summary>
+            <div class="faq-answer">You'll receive a notification when you enter the selected alert distance around your destination. That way, you'll have time to get ready before arriving.</div>
+          </details>
+          <details class="faq-item">
+            <summary>Do I have to turn on GPS?<span class="material-symbols-outlined chev" aria-hidden="true">expand_more</span></summary>
+            <div class="faq-answer">Yes. Your browser needs permission to access your location so TravelSense can follow your journey and provide destination alerts.</div>
+          </details>
+          <details class="faq-item">
+            <summary>Can I use TravelSense without the internet?<span class="material-symbols-outlined chev" aria-hidden="true">expand_more</span></summary>
+            <div class="faq-answer">An internet connection is needed for online maps and certain website features. Your device may still provide GPS location information without mobile data, depending on its capabilities.</div>
+          </details>
+          <details class="faq-item">
+            <summary>Is my location information private?<span class="material-symbols-outlined chev" aria-hidden="true">expand_more</span></summary>
+            <div class="faq-answer">Your location should only be accessed with your permission. TravelSense is designed to use location information for journey monitoring and destination alerts. Your privacy matters, and location data should be handled responsibly. Your location is processed in your browser and is not sent to our server.</div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 9: FINAL CTA -->
+    <section class="final-cta">
+      <svg viewBox="0 0 1200 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <path d="M-40 280 C 220 260, 320 110, 580 140 C 820 168, 960 60, 1240 84" stroke="#38BDF8" stroke-width="3" stroke-dasharray="10 10" fill="none"></path>
+        <circle cx="580" cy="140" r="14" fill="#2563EB"></circle>
+        <circle cx="580" cy="140" r="28" stroke="#38BDF8" stroke-width="2" fill="none"></circle>
+        <circle cx="1020" cy="96" r="10" fill="#38BDF8"></circle>
+      </svg>
+      <div class="final-inner" style="padding-top:80px;padding-bottom:80px;">
+        <h2 class="h2-dark">Your Next Journey Could Be a Little Easier.</h2>
+        <p>Whether it's a familiar daily route or somewhere new, let TravelSense help you stay aware of your destination. Spend less time checking your location and more time enjoying the ride.</p>
+        <a href="#start-journey" class="btn btn-primary" style="padding:16px 32px;">
+          <span>Start Your Journey</span>
+          <span class="material-symbols-outlined" aria-hidden="true" style="font-size:20px;">arrow_forward</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <!-- SECTION 10: FOOTER -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a href="#home" class="brand" style="color:#fff;">
+            <svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <rect width="36" height="36" rx="10" fill="#2563EB"></rect>
+              <path d="M18 7C13.858 7 10.5 10.358 10.5 14.5C10.5 20.125 18 28.5 18 28.5C18 28.5 25.5 20.125 25.5 14.5C25.5 10.358 22.142 7 18 7Z" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"></path>
+              <path d="M14.5 16.5C15.5 14.5 17 13.5 19.5 13.5" stroke="#38BDF8" stroke-width="2" stroke-linecap="round"></path>
+              <circle cx="19.5" cy="13.5" r="2" fill="#FFFFFF"></circle>
+            </svg>
+            <span>TravelSense</span>
+          </a>
+          <p style="max-width:40ch;">Every journey has a destination. We're just here to make sure you don't miss it. TravelSense makes everyday travel a little easier with smart location monitoring and timely destination alerts.</p>
+        </div>
+
+        <div class="footer-col">
+          <h3>Quick Links</h3>
+          <ul>
+            <li><a href="#home">Home</a></li>
+            <li><a href="#about">About TravelSense</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#how-it-works">How It Works</a></li>
+            <li><a href="#faqs">FAQs</a></li>
+            <li><a href="#start-journey">Contact Us</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>What We Offer</h3>
+          <ul>
+            <li>Live Location Monitoring</li>
+            <li>Destination Notifications</li>
+            <li>Distance Updates</li>
+            <li>Journey Assistance</li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>Contact</h3>
+          <p style="word-break:break-word;"><a href="mailto:support@travelsense.app">support@travelsense.app</a></p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p class="tagline">Sit Back. Enjoy the Ride. We'll Keep You Posted.</p>
+        <div class="legal">
+          <span>© 2026 TravelSense. All Rights Reserved.</span>
+          <span aria-hidden="true">|</span>
+          <a href="#faqs">Privacy Policy</a>
+          <span aria-hidden="true">|</span>
+          <a href="#faqs">Terms &amp; Conditions</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      /* ---------- Mobile navigation ---------- */
+      var menuToggle = document.getElementById('menuToggle');
+      var menuIcon = document.getElementById('menuIcon');
+      var mobileNav = document.getElementById('mobileNav');
+
+      function setMenu(open) {
+        mobileNav.classList.toggle('open', open);
+        menuToggle.setAttribute('aria-expanded', String(open));
+        menuToggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+        menuIcon.textContent = open ? 'close' : 'menu';
+      }
+
+      menuToggle.addEventListener('click', function () {
+        setMenu(!mobileNav.classList.contains('open'));
+      });
+      mobileNav.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', function () { setMenu(false); });
+      });
+
+      /* ---------- Journey form ----------
+         Google Apps Script endpoint (Web App). Do not change the request style:
+         GET with query parameters and mode "no-cors".                              */
+      var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyyTfkqUnbTNzVIvP6cGgZTTZvCrr8ZunS4PzqxGXB5o8o1ncrsosUL7KGH90ioS_zP1g/exec';
+
+      var form = document.getElementById('contactForm');
+      var nameInput = document.getElementById('name');
+      var emailInput = document.getElementById('email');
+      var phoneInput = document.getElementById('phone');
+      var submitBtn = document.getElementById('submitBtn');
+      var submitLabel = document.getElementById('submitLabel');
+      var statusBox = document.getElementById('formStatus');
+
+      var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+      var PHONE_CHARS_RE = /^\+?[0-9\s\-().]+$/;
+
+      function setFieldError(input, errorId, message) {
+        var errorEl = document.getElementById(errorId);
+        errorEl.textContent = message || '';
+        input.setAttribute('aria-invalid', message ? 'true' : 'false');
+      }
+
+      function validate() {
+        var name = nameInput.value.trim();
+        var email = emailInput.value.trim();
+        var phone = phoneInput.value.trim();
+        var ok = true;
+
+        if (!name) { setFieldError(nameInput, 'nameError', 'Please enter your name.'); ok = false; }
+        else if (name.length > 100) { setFieldError(nameInput, 'nameError', 'Name must be 100 characters or fewer.'); ok = false; }
+        else { setFieldError(nameInput, 'nameError', ''); }
+
+        if (!email) { setFieldError(emailInput, 'emailError', 'Please enter your email address.'); ok = false; }
+        else if (!EMAIL_RE.test(email) || email.length > 254) { setFieldError(emailInput, 'emailError', 'Please enter a valid email address, such as name@example.com.'); ok = false; }
+        else { setFieldError(emailInput, 'emailError', ''); }
+
+        var digits = phone.replace(/\D/g, '');
+        if (!phone) { setFieldError(phoneInput, 'phoneError', 'Please enter your phone number.'); ok = false; }
+        else if (!PHONE_CHARS_RE.test(phone) || digits.length < 7 || digits.length > 15) { setFieldError(phoneInput, 'phoneError', 'Please enter a valid phone number (7 to 15 digits, optionally starting with +).'); ok = false; }
+        else { setFieldError(phoneInput, 'phoneError', ''); }
+
+        return ok;
+      }
+
+      function showStatus(message, isError) {
+        statusBox.textContent = message;
+        statusBox.classList.toggle('error', !!isError);
+        statusBox.classList.add('show');
+      }
+
+      function setLoading(isLoading) {
+        submitBtn.disabled = isLoading;
+        submitLabel.textContent = isLoading ? 'Sending your details…' : "Let's Start My Journey";
+        submitBtn.setAttribute('aria-busy', String(isLoading));
+      }
+
+      [nameInput, emailInput, phoneInput].forEach(function (input) {
+        input.addEventListener('input', function () {
+          if (input.getAttribute('aria-invalid') === 'true') validate();
+        });
+      });
+
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        statusBox.classList.remove('show');
+
+        if (!validate()) {
+          var firstInvalid = form.querySelector('[aria-invalid="true"]');
+          if (firstInvalid) firstInvalid.focus();
+          return;
+        }
+
+        var name = nameInput.value.trim();
+        var email = emailInput.value.trim();
+        var phone = phoneInput.value.trim();
+
+        // Exact request format required by the Apps Script backend.
+        var url = SCRIPT_URL + '?' + new URLSearchParams({ name: name, email: email, phone: phone });
+
+        setLoading(true);
+
+        fetch(url, { method: 'GET', mode: 'no-cors' })
+          .then(function () {
+            // The no-cors response is opaque, so this only means the request was sent.
+            // It does not prove the row was saved to Google Sheets.
+            form.reset();
+            showStatus('Thanks, ' + name + '. Your details have been submitted.', false);
+          })
+          .catch(function () {
+            showStatus('We could not send your details. Please check your internet connection and try again.', true);
+          })
+          .then(function () {
+            setLoading(false);
+          });
+      });
+    })();
+  </script>
+</body>
+</html>
